@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Streaming</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1e 100%);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 1fr 90px;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: #000;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #1db954, #1ed760);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            color: #b3b3b3;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+            background: #282828;
+        }
+
+        .nav-item.active {
+            color: #fff;
+            background: #282828;
+        }
+
+        /* Main Content */
+        .main-content {
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .greeting {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .card {
+            background: #181818;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .card:hover {
+            background: #282828;
+            transform: translateY(-4px);
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+        }
+
+        .play-btn {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 48px;
+            height: 48px;
+            background: #1db954;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .card:hover .play-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            color: #b3b3b3;
+            font-size: 14px;
+        }
+
+        /* Player */
+        .player {
+            grid-column: 1 / -1;
+            background: #181818;
+            border-top: 1px solid #282828;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+        }
+
+        .player-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 30%;
+        }
+
+        .now-playing-img {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .now-playing-info h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .now-playing-info p {
+            font-size: 12px;
+            color: #b3b3b3;
+        }
+
+        .player-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 40%;
+        }
+
+        .player-controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #b3b3b3;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 8px;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .control-btn.play {
+            width: 32px;
+            height: 32px;
+            background: #fff;
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn.play:hover {
+            transform: scale(1.05);
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .time {
+            font-size: 12px;
+            color: #b3b3b3;
+        }
+
+        .progress {
+            flex: 1;
+            height: 4px;
+            background: #4d4d4d;
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1db954;
+            border-radius: 2px;
+            width: 30%;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .progress:hover .progress-fill::after {
+            opacity: 1;
+        }
+
+        .player-right {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            width: 30%;
+            justify-content: flex-end;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-bar {
+            width: 100px;
+            height: 4px;
+            background: #4d4d4d;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .volume-fill {
+            height: 100%;
+            background: #fff;
+            border-radius: 2px;
+            width: 70%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">♫ Musicfy</div>
+            <div class="nav-item active">
+                <span>🏠</span>
+                <span>Home</span>
+            </div>
+            <div class="nav-item">
+                <span>🔍</span>
+                <span>Search</span>
+            </div>
+            <div class="nav-item">
+                <span>📚</span>
+                <span>Your Library</span>
+            </div>
+            <div class="nav-item">
+                <span>➕</span>
+                <span>Create Playlist</span>
+            </div>
+            <div class="nav-item">
+                <span>❤️</span>
+                <span>Liked Songs</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="greeting">Good evening</div>
+
+            <div class="section-title">Recently Played</div>
+            <div class="cards-grid">
+                <div class="card" onclick="playSong('Neon Lights', 'Electric Dreams')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        🎵
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Neon Lights</div>
+                    <div class="card-subtitle">Electric Dreams</div>
+                </div>
+                <div class="card" onclick="playSong('Midnight Jazz', 'Smooth Vibes')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        🎷
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Midnight Jazz</div>
+                    <div class="card-subtitle">Smooth Vibes</div>
+                </div>
+                <div class="card" onclick="playSong('Ocean Waves', 'Nature Sounds')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        🌊
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Ocean Waves</div>
+                    <div class="card-subtitle">Nature Sounds</div>
+                </div>
+                <div class="card" onclick="playSong('Rock Anthem', 'Guitar Heroes')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                        🎸
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Rock Anthem</div>
+                    <div class="card-subtitle">Guitar Heroes</div>
+                </div>
+                <div class="card" onclick="playSong('Classical Symphony', 'Orchestra Classics')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                        🎻
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Classical Symphony</div>
+                    <div class="card-subtitle">Orchestra Classics</div>
+                </div>
+                <div class="card" onclick="playSong('Hip Hop Beats', 'Urban Rhythm')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                        🎤
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Hip Hop Beats</div>
+                    <div class="card-subtitle">Urban Rhythm</div>
+                </div>
+            </div>
+
+            <div class="section-title">Popular Playlists</div>
+            <div class="cards-grid">
+                <div class="card" onclick="playSong('Chill Vibes Mix', 'Playlist')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+                        🎧
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Chill Vibes</div>
+                    <div class="card-subtitle">Relax and unwind</div>
+                </div>
+                <div class="card" onclick="playSong('Workout Energy', 'Playlist')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                        💪
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Workout Energy</div>
+                    <div class="card-subtitle">Get pumped up</div>
+                </div>
+                <div class="card" onclick="playSong('Study Focus', 'Playlist')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);">
+                        📖
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Study Focus</div>
+                    <div class="card-subtitle">Concentration music</div>
+                </div>
+                <div class="card" onclick="playSong('Party Mix', 'Playlist')">
+                    <div class="card-image" style="background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);">
+                        🎉
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="card-title">Party Mix</div>
+                    <div class="card-subtitle">Dance all night</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player -->
+        <div class="player">
+            <div class="player-left">
+                <div class="now-playing-img">🎵</div>
+                <div class="now-playing-info">
+                    <h4 id="song-title">Select a song</h4>
+                    <p id="artist-name">Artist</p>
+                </div>
+                <button class="control-btn">❤️</button>
+            </div>
+
+            <div class="player-center">
+                <div class="player-controls">
+                    <button class="control-btn">🔀</button>
+                    <button class="control-btn">⏮️</button>
+                    <button class="control-btn play" id="playBtn" onclick="togglePlay()">▶️</button>
+                    <button class="control-btn">⏭️</button>
+                    <button class="control-btn">🔁</button>
+                </div>
+                <div class="progress-bar">
+                    <span class="time">0:00</span>
+                    <div class="progress" onclick="seek(event)">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span class="time">3:45</span>
+                </div>
+            </div>
+
+            <div class="player-right">
+                <button class="control-btn">🎵</button>
+                <button class="control-btn">📋</button>
+                <div class="volume-control">
+                    <button class="control-btn">🔊</button>
+                    <div class="volume-bar" onclick="changeVolume(event)">
+                        <div class="volume-fill" id="volumeFill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isPlaying = false;
+        let progress = 0;
+
+        function playSong(title, artist) {
+            document.getElementById('song-title').textContent = title;
+            document.getElementById('artist-name').textContent = artist;
+            isPlaying = true;
+            document.getElementById('playBtn').textContent = '⏸️';
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            document.getElementById('playBtn').textContent = isPlaying ? '⏸️' : '▶️';
+        }
+
+        function seek(e) {
+            const bar = e.currentTarget;
+            const clickPos = e.offsetX;
+            const barWidth = bar.offsetWidth;
+            const percentage = (clickPos / barWidth) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function changeVolume(e) {
+            const bar = e.currentTarget;
+            const clickPos = e.offsetX;
+            const barWidth = bar.offsetWidth;
+            const percentage = (clickPos / barWidth) * 100;
+            document.getElementById('volumeFill').style.width = percentage + '%';
+        }
+
+        // Simulate progress
+        setInterval(() => {
+            if (isPlaying) {
+                progress += 0.5;
+                if (progress > 100) progress = 0;
+                document.getElementById('progressFill').style.width = progress + '%';
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
